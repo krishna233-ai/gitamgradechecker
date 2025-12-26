@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gradechecker • GITAM CGPA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #111;
+      --text: #f5f5f5;
+      --text-muted: #888;
+      --accent: #00e5a0;
+      --border: #222;
+      --input: #1a1a1a;
+      --radius: 10px;
+      --transition: 0.18s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: 1.5rem;
+      gap: 2rem;
+    }
+
+    header {
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -1.2px;
+      margin-bottom: 0.25rem;
+    }
+
+    header p {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    main {
+      max-width: 800px;
+      margin: 0 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .add-btn {
+      align-self: flex-start;
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--radius);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: var(--transition);
+      min-height: 48px;
+    }
+
+    .add-btn:hover {
+      background: #00cc8a;
+      transform: translateY(-1px);
+    }
+
+    .add-btn:active {
+      transform: translateY(0);
+    }
+
+    .add-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .subject {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      display: grid;
+      gap: 1rem;
+      animation: slideUp 0.3s ease-out forwards;
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    .subject-name {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 0.5rem 0;
+      transition: var(--transition);
+    }
+
+    .subject-name::placeholder {
+      color: #555;
+    }
+
+    .subject-name:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .grades {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    @media (max-width: 640px) {
+      .grades { grid-template-columns: 1fr; }
+    }
+
+    .grade {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .grade label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* === FIXED: DARK DROPDOWN === */
+    .grade select {
+      background: var(--input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.85rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: var(--transition);
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .grade select:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: rgba(0, 229, 160, 0.08);
+    }
+
+    /* Force dark dropdown on iOS/Android */
+    .grade select option {
+      background: #111 !important;
+      color: #f5f5f5 !important;
+      font-weight: 500;
+    }
+
+    /* Optional: Add custom arrow */
+    .grade {
+      position: relative;
+    }
+
+    .grade::after {
+      content: '▼';
+      position: absolute;
+      right: 12px;
+      top: 38px;
+      color: #888;
+      font-size: 0.8rem;
+      pointer-events: none;
+    }
+
+    .result {
+      grid-column: 1 / -1;
+      background: rgba(0, 229, 160, 0.12);
+      color: var(--accent);
+      padding: 1rem;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      border: 1px solid rgba(0, 229, 160, 0.3);
+    }
+
+    .remove {
+      align-self: center;
+      background: transparent;
+      border: none;
+      color: #ff4d4d;
+      font-size: 1.6rem;
+      cursor: pointer;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: var(--transition);
+    }
+
+    .remove:hover {
+      background: rgba(255, 77, 77, 0.15);
+    }
+
+    .cgpa {
+      margin-top: 2rem;
+      padding: 2.5rem 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      text-align: center;
+      display: none;
+      animation: popIn 0.4s ease-out;
+    }
+
+    .cgpa.show { display: block; }
+
+    .cgpa-label {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 0.75rem;
+    }
+
+    .cgpa-value {
+      font-size: 4.5rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -3px;
+      margin: 0.5rem 0;
+    }
+
+    .details {
+      margin-top: 1.5rem;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.9;
+    }
+
+    .details div {
+      padding: 0.3rem 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .details div:last-child {
+      border-bottom: none;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @keyframes slideUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 1rem; }
+      header h1 { font-size: 1.9rem; }
+      .cgpa-value { font-size: 3.8rem; }
+      .grade::after { top: 36px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Gradechecker</h1>
+    <p>GITAM CGPA Calculator • 2025-26</p>
+  </header>
+
+  <main>
+    <button class="add-btn" onclick="addSubject()">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+      </svg>
+      Add Subject
+    </button>
+
+    <div id="subjects"></div>
+
+    <div id="cgpa" class="cgpa">
+      <div class="cgpa-label">Final CGPA</div>
+      <div id="cgpaValue" class="cgpa-value">--</div>
+      <div id="details" class="details"></div>
+    </div>
+  </main>
+
+  <footer>
+    <!-- ADD THIS LINE BELOW -->
+  <p style="margin-top:1rem; color:#ff6b6b; font-weight:600; font-size:0.9rem;">
+    Note: The grades shown here are calculated based on standard weighting and may vary slightly from official results.
+  </p>
+    <p>Built by <strong>NSK Tech Solutions</strong> • <a href="mailto:chowdarytechsolutions@gmail.com">Contact</a></p>
+    <p style="margin-top:0.5rem;"></p>
+    <div class="footer-copyright">
+        © 2025 GITAM CGPA Calculator. All rights reserved.<br>
+      </div>
+  </footer>
+
+  <script>
+    const gradeMap = { 'O':10, 'A+':9, 'A':8, 'B+':7, 'B':6, 'C':5, 'P':4, 'I':0 };
+    const grades = ['O','A+','A','B+','B','C','P','I'];
+    const options = `<option value="">—</option>` + grades.map(g => `<option value="${g}">${g} (${gradeMap[g]})</option>`).join('');
+
+    function getFinalGrade(wgp) {
+      if (wgp > 9.00) return {letter:'O', gp:10};
+      if (wgp > 8.00) return {letter:'A+', gp:9};
+      if (wgp > 7.00) return {letter:'A', gp:8};
+      if (wgp > 6.00) return {letter:'B+', gp:7};
+      if (wgp > 5.00) return {letter:'B', gp:6};
+      if (wgp > 4.00) return {letter:'C', gp:5};
+      if (wgp >= 4.00) return {letter:'P', gp:4};
+      return {letter:'I/F', gp:0};
+    }
+
+    function addSubject() {
+      const container = document.getElementById('subjects');
+      const id = Date.now();
+      const html = `
+        <div class="subject" id="s${id}">
+          <input type="text" class="subject-name" placeholder="Subject Name" oninput="calc()">
+          <div class="grades">
+            <div class="grade">
+              <label>Sessional I (30%)</label>
+              <select onchange="calc()">${options}</select>
+            </div>
+            <div class="grade">
+              <label>LE (25%)</label>
+              <select onchange="calc()">${options}</select>
+            </div>
+            <div class="grade">
+              <label>Sessional II (45%)</label>
+              <select onchange="calc()">${options}</select>
+            </div>
+          </div>
+          <div class="result" id="r${id}">—</div>
+          <button class="remove" onclick="document.getElementById('s${id}').remove(); calc()">×</button>
+        </div>`;
+      container.insertAdjacentHTML('beforeend', html);
+      calc();
+    }
+
+    function calc() {
+      const subjects = document.querySelectorAll('.subject');
+      let totalGP = 0, count = 0, details = '';
+
+      subjects.forEach(s => {
+        const name = s.querySelector('.subject-name').value.trim() || 'Subject';
+        const selects = s.querySelectorAll('select');
+        const result = s.querySelector('.result');
+
+        const g1 = gradeMap[selects[0].value] || 0;
+        const g2 = gradeMap[selects[1].value] || 0;
+        const g3 = gradeMap[selects[2].value] || 0;
+
+        const wgp = g1 * 0.3 + g2 * 0.25 + g3 * 0.45;
+        const final = getFinalGrade(wgp);
+
+        result.textContent = `${wgp.toFixed(2)} → ${final.letter} (${final.gp})`;
+
+        if (g1 + g2 + g3 > 0) {
+          totalGP += final.gp;
+          count++;
+          details += `<div><strong>${name}</strong>: ${final.letter} (${final.gp})</div>`;
+        }
+      });
+
+      const cgpaEl = document.getElementById('cgpa');
+      const value = document.getElementById('cgpaValue');
+      const det = document.getElementById('details');
+
+      if (count > 0) {
+        const cgpa = totalGP / count;
+        value.textContent = cgpa.toFixed(2);
+        det.innerHTML = details;
+        cgpaEl.classList.add('show');
+      } else {
+        value.textContent = '--';
+        det.innerHTML = '';
+        cgpaEl.classList.remove('show');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      addSubject();
+    });
+  </script>
+</body>
+</html>
